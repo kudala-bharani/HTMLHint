@@ -36,6 +36,12 @@ class HTMLHintCore {
     // caller's ruleset (or the shared default ruleset) on later calls
     ruleset = { ...ruleset }
 
+    // Skip YAML front matter before looking for inline rules or disable comments.
+    html = html.replace(
+      /^\uFEFF?---[ \t]*(?=\r?\n).*?\n---[ \t]*(?=\r?\n|$)/s,
+      keepLineBreaks
+    )
+
     // parse inline ruleset
     html = html.replace(
       /^\s*<!--\s*htmlhint\s+([^\r\n]+?)\s*-->/i,
@@ -58,7 +64,7 @@ class HTMLHintCore {
           }
         )
 
-        return ''
+        return keepLineBreaks(all)
       }
     )
 
@@ -262,6 +268,11 @@ class HTMLHintCore {
 
     return arrLogs
   }
+}
+
+// Preserve source line numbers when removing metadata and inline rules.
+function keepLineBreaks(text: string) {
+  return text.replace(/[^\r\n]+/g, '')
 }
 
 // repeat string

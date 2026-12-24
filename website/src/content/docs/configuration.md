@@ -33,6 +33,10 @@ Finally, rules can be specified inline directly in the HTML document:
 </html>
 ```
 
+## YAML Front Matter
+
+When a file starts with YAML front matter enclosed by lines containing only `---`, HTMLHint skips that block and checks the HTML that follows. Reported line numbers include the front matter. Place any inline rule configuration after the closing `---`.
+
 ## Disabling Rules Inline
 
 You can disable specific rules or all rules for specific lines in your HTML using HTML comments. This is useful when you need to temporarily disable linting for a particular section of code.

@@ -60,6 +60,57 @@ describe('Core', () => {
     expect(messages.length).toBe(0)
   })
 
+  describe('YAML front matter', () => {
+    it('ignores indentation and HTML in the header but checks the body', () => {
+      const code = [
+        '---',
+        'author:',
+        '  name: Alex',
+        'summary: "<img>"',
+        '---',
+        '<!DOCTYPE html>',
+        '  <img src="photo.jpg">',
+      ].join('\n')
+      const messages = HTMLHint.verify(code, {
+        'space-tab-mixed-disabled': 'tab',
+        'doctype-first': true,
+        'alt-require': true,
+      })
+      expect(messages).toMatchObject([
+        { rule: { id: 'space-tab-mixed-disabled' }, line: 7, col: 1 },
+        {
+          rule: { id: 'alt-require' },
+          line: 7,
+          col: 7,
+          evidence: '  <img src="photo.jpg">',
+        },
+      ])
+    })
+
+    it('applies inline rules after the header and ignores directives inside it', () => {
+      const code = [
+        '\uFEFF---',
+        'summary: "<!-- htmlhint-disable -->"',
+        '---',
+        '<!-- htmlhint alt-require -->',
+        '<img>',
+      ].join('\r\n')
+      const messages = HTMLHint.verify(code, { 'alt-require': false })
+      expect(messages).toHaveLength(1)
+      expect(messages[0].line).toBe(5)
+    })
+
+    it.each([
+      '---\n<img>\n---more',
+      '---more\n<img>\n---',
+      '<p>Body</p>\n---\n<img>\n---',
+      '---\n---\n<img>\n---',
+    ])('keeps HTML outside a complete leading block: %j', (code) => {
+      const messages = HTMLHint.verify(code, { 'alt-require': true })
+      expect(messages).toHaveLength(1)
+    })
+  })
+
   it('Show formatted result should not result in an error', () => {
     const code =
       'tttttttttttttttttttttttttttttttttttt<div>中文<img src="test.gif" />tttttttttttttttttttttttttttttttttttttttttttttt'
